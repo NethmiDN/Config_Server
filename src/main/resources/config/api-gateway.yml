@@ -13,8 +13,7 @@ spring:
         - id: user-service
           uri: lb://USER-SERVICE
           predicates:
-            - Path=/api/users/**
-
+            - Path=/api/users, /api/users/**
         # Route 2: Event Service (Event & Blogs & Reviews)
         - id: event-service
           uri: lb://EVENT-SERVICE

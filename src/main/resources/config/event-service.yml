@@ -4,7 +4,7 @@ server:
 spring:
   data:
     mongodb:
-      uri: mongodb+srv://user:IxO6P8P1tQIysp3t@cluster0.vl1uzvv.mongodb.net/my_memory_db?retryWrites=true&w=majority
+      uri: mongodb+srv://kaushalyadilmiav2003_db_user:Ijse%401234@bookloop-catlog.sxvqwla.mongodb.net/my_memory_db?retryWrites=true&w=majority&appName=bookloop-catlog
 
 eureka:
   client:
