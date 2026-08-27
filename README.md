@@ -1,85 +1,86 @@
-# Config Server
+# Config Server - Centralized Configuration Management
 
-This project is a Spring Cloud Config Server that centralizes configuration for other services in the application ecosystem. It loads configuration files from the classpath and exposes them through the Spring Cloud Config HTTP API.
+Spring Cloud Config Server for serving centralized runtime configuration to the microservices in this workspace.
+
+## Project Information
+
+| Field | Details |
+| :--- | :--- |
+| Student Name | Nethmi Nanayakkara |
+| Student ID | 241722047 |
+| GCP Project ID | `nethmi-project` |
+| Module | ITS 2130 - Enterprise Cloud Architecture |
+| Component Role | Central Configuration Management |
 
 ## Overview
 
-The service is built with:
+This service decouples configuration from microservice source code and serves environment-specific settings over HTTP. In the current setup it reads YAML files from the classpath and exposes them through the Spring Cloud Config API.
+
+## Technology Stack
+
 - Java 21
 - Spring Boot 3.4.3
 - Spring Cloud Config Server
 - Spring Cloud Netflix Eureka Client
+- Maven
 
-It runs on port 8888 and registers with Eureka at `http://localhost:8761/eureka/`.
+## Runtime Configuration
 
-## Main Application
+The main application entry point is [src/main/java/com/example/configserver/ConfigServerApplication.java](src/main/java/com/example/configserver/ConfigServerApplication.java).
 
-The entry point is:
-- `src/main/java/com/example/configserver/ConfigServerApplication.java`
+The server is configured in [src/main/resources/application.yml](src/main/resources/application.yml) with:
 
-The application enables the config server with `@EnableConfigServer`.
-
-## Configuration
-
-The main server configuration is defined in:
-- `src/main/resources/application.yml`
-
-Key settings:
 - Port: `8888`
-- Profile: `native`
-- Config files location: `classpath:/config`
+- Spring profile: `native`
+- Config search path: `classpath:/config`
 - Eureka default zone: `http://localhost:8761/eureka/`
 
-This means the config server reads YAML files from `src/main/resources/config` and serves them to clients.
+## Available Configuration Sources
 
-## Available Config Files
+The bundled configuration files are:
 
-The project currently includes configuration for the following services:
 - `api-gateway.yml`
 - `event-service.yml`
 - `media-service.yml`
 - `user-service.yml`
 
-These files define service-specific settings such as:
-- ports
-- database connection strings
-- MongoDB configuration
-- Eureka registration
-- gateway routes
-- storage and upload settings
+These files contain service ports, database settings, Eureka registration, gateway routes, and storage-related properties.
 
-## Running the Project
+## REST API
 
-From the project root, run:
+The server exposes configuration through Spring Cloud Config endpoints:
+
+- `GET /{application}/{profile}`
+- `GET /{application}/{profile}/{label}`
+- `GET /actuator/health`
+
+Example requests:
+
+- `http://localhost:8888/user-service/default`
+- `http://localhost:8888/event-service/default`
+- `http://localhost:8888/api-gateway/default`
+
+## Local Setup
+
+Prerequisites:
+
+- JDK 21+
+- Apache Maven 3.8+
+- Eureka Registry Server running on `localhost:8761`
+
+Run the server from the project root:
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-On Windows PowerShell, you can also use:
+On Windows PowerShell:
 
 ```powershell
 ./mvnw.cmd spring-boot:run
 ```
 
-Once the server starts, it will be available at:
-
-```text
-http://localhost:8888
-```
-
-## Accessing Configuration
-
-Spring Cloud Config Server exposes config endpoints in the format:
-
-```text
-/{application}/{profile}
-```
-
-Examples:
-- `http://localhost:8888/user-service/default`
-- `http://localhost:8888/event-service/default`
-- `http://localhost:8888/api-gateway/default`
+The service will be available at `http://localhost:8888`.
 
 ## Project Structure
 
@@ -106,16 +107,5 @@ config-server/
 
 ## Notes
 
-- This project is configured for a local/native config setup, which is useful for development and local microservice orchestration.
-- The config files are stored in the classpath, so they are packaged with the application and served as part of the config server.
-- The configuration server assumes Eureka is running locally on port 8761.
-
-## Related Services
-
-This config server supports a microservice stack that includes:
-- API Gateway
-- User Service
-- Event Service
-- Media Service
-
-These services pull their configuration from this config server instead of storing separate environment-specific settings locally.
+- This repository currently uses the native classpath-backed config source, not a remote Git backend.
+- The config server is intended to support the API Gateway, User Service, Event Service, and Media Service in the wider microservice stack.
